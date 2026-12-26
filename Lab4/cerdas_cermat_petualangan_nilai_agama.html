@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cerdas Cermat & Petualangan Nilai Agama</title>
+    <!-- Memuat Tailwind CSS untuk tata letak responsif dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Google Fonts: Plus Jakarta Sans & Nunito untuk keterbacaan ramah pelajar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Nunito"', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        amber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        cream: '#FDFBF7'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi CSS untuk animasi halus, efek tombol game, dan latar belakang */
+        body {
+            background-color: #FDFBF7;
+            background-image: radial-gradient(#d1fae5 1.2px, transparent 1.2px), radial-gradient(#fef3c7 1.2px, #FDFBF7 1.2px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Gaya Tombol Game 3D / Bubble */
+        .game-btn {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+        }
+        .game-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        .game-btn-emerald {
+            box-shadow: 0 5px 0 #065f46;
+        }
+        .game-btn-emerald:hover:not(:disabled) {
+            box-shadow: 0 7px 0 #065f46;
+        }
+        .game-btn-emerald:active:not(:disabled) {
+            box-shadow: 0 1px 0 #065f46;
+        }
+
+        .game-btn-amber {
+            box-shadow: 0 5px 0 #b45309;
+        }
+        .game-btn-amber:hover:not(:disabled) {
+            box-shadow: 0 7px 0 #b45309;
+        }
+        .game-btn-amber:active:not(:disabled) {
+            box-shadow: 0 1px 0 #b45309;
+        }
+
+        /* Animasi Transisi Layar & Elemen */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        .heart-beat {
+            animation: pulseHeart 1.5s infinite ease-in-out;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 antialiased">
+
+    <!-- ==================== HEADER / NAVIGASI ATAS ==================== -->
+    <header class="w-full bg-white/90 backdrop-blur-md border-b border-emerald-100 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <!-- Logo & Judul -->
+            <button onclick="confirmReturnHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                    <!-- Ikon Lentera / Buku Cahaya SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-base sm:text-lg text-emerald-900 leading-tight">Cerdas Cermat Agama</h1>
+                    <p class="text-[11px] sm:text-xs text-emerald-600 font-medium">Petualangan Ilmu & Akhlak Mulia</p>
+                </div>
+            </button>
+
+            <!-- Kontrol Pengaturan Cepat (Timer & Audio) -->
+            <div class="flex items-center gap-2">
+                <!-- Toggle Timer -->
+                <button id="btn-toggle-timer" onclick="toggleTimerSetting()" title="Aktifkan/Matikan Pengatur Waktu" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-colors bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100">
+                    <span id="timer-icon">⏱️</span>
+                    <span id="timer-label" class="hidden sm:inline">Timer: Aktif</span>
+                </button>
+
+                <!-- Toggle Suara -->
+                <button id="btn-toggle-sound" onclick="toggleSound()" title="Suara Efek" class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition-colors">
+                    <span id="sound-icon" class="text-base leading-none">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== AREA KONTEN UTAMA ==================== -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-3xl">
+
+            <!-- 1. LAYAR BERANDA (PILIH MODE PERMAINAN) -->
+            <section id="screen-home" class="animate-pop">
+                <!-- Banner Sambutan -->
+                <div class="bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-6 relative overflow-hidden border-2 border-emerald-600">
+                    <!-- Ornamen Dekoratif -->
+                    <div class="absolute -right-8 -top-8 w-40 h-40 bg-amber-400/20 rounded-full blur-2xl"></div>
+                    <div class="absolute -left-8 -bottom-8 w-36 h-36 bg-emerald-400/20 rounded-full blur-xl"></div>
+                    
+                    <div class="relative z-10 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-amber-400/20 border-2 border-amber-300/40 flex items-center justify-center text-5xl sm:text-6xl shadow-inner shrink-0">
+                            🕌
+                        </div>
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-200 text-xs font-bold tracking-wide uppercase mb-2 border border-amber-300/30">
+                                Media Edukasi Interaktif
+                            </span>
+                            <h2 class="font-display font-black text-2xl sm:text-3xl mb-2 text-white">
+                                Selamat Datang, Sahabat!
+                            </h2>
+                            <p class="text-emerald-100 text-sm sm:text-base leading-relaxed">
+                                Mari mengasah wawasan keagamaan, mempererat toleransi antarumat beragama, dan melatih budi pekerti luhur melalui permainan yang seru!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pilihan Mode Permainan -->
+                <h3 class="font-display font-extrabold text-lg sm:text-xl text-emerald-950 mb-4 px-1 flex items-center gap-2">
+                    <span>🎯</span> Pilih Petualangan Belajarmu:
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <!-- Mode 1: Pengetahuan Umum Agama di Nusantara -->
+                    <div class="bg-white rounded-3xl p-5 border-2 border-emerald-100 shadow-md hover:border-emerald-400 transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-2xl border border-teal-100 group-hover:scale-110 transition-transform">
+                                    🌏
+                                </span>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700">10 Soal</span>
+                            </div>
+                            <h4 class="font-display font-extrabold text-lg text-slate-800 mb-1.5">Keragaman Agama Nusantara</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                                Mengenal rumah ibadah, kitab suci, hari raya besar, dan nilai kedamaian dari 6 agama di Nusantara (Islam, Kristen, Katolik, Hindu, Buddha, Konghucu).
+                            </p>
+                        </div>
+                        <button onclick="startGame('nusantara')" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm game-btn game-btn-emerald">
+                            Mulai Belajar 🚀
+                        </button>
+                    </div>
+
+                    <!-- Mode 2: Kuis Khusus Agama Islam -->
+                    <div class="bg-white rounded-3xl p-5 border-2 border-emerald-100 shadow-md hover:border-amber-400 transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl border border-amber-100 group-hover:scale-110 transition-transform">
+                                    ☪️
+                                </span>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">10 Soal</span>
+                            </div>
+                            <h4 class="font-display font-extrabold text-lg text-slate-800 mb-1.5">Khazanah Pendidikan Islam</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                                Uji pemahaman tentang Rukun Islam, Rukun Iman, kisah teladan para Nabi, akhlakul karimah, serta ibadah sehari-hari.
+                            </p>
+                        </div>
+                        <button onclick="startGame('islam')" class="w-full py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-white font-display font-bold text-sm game-btn game-btn-amber">
+                            Mulai Kuis ✨
+                        </button>
+                    </div>
+
+                    <!-- Mode 3: Simulasi Budi Pekerti & Akhlak Mulia -->
+                    <div class="bg-white rounded-3xl p-5 border-2 border-emerald-100 shadow-md hover:border-emerald-400 transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl border border-rose-100 group-hover:scale-110 transition-transform">
+                                    🤝
+                                </span>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700">8 Skenario</span>
+                            </div>
+                            <h4 class="font-display font-extrabold text-lg text-slate-800 mb-1.5">Simulasi Budi Pekerti</h4>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                                Hadapi situasi nyata sehari-hari! Pilih tindakan paling bijaksana seputar kejujuran, bakti kepada orang tua, toleransi, dan kepedulian.
+                            </p>
+                        </div>
+                        <button onclick="startGame('akhlak')" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm game-btn game-btn-emerald">
+                            Mainkan Cerita 📖
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Catatan Skor Tertinggi -->
+                <div class="bg-white/80 rounded-2xl p-4 border border-amber-200/80 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2 text-amber-900 font-semibold">
+                        <span class="text-lg">🏆</span>
+                        <span>Rekor Poin Kebaikan Tertinggi: <strong id="high-score-display" class="text-emerald-700 font-extrabold">0 Poin</strong></span>
+                    </div>
+                    <span class="text-slate-500">💡 Tips: Jawab berturut-turut untuk bonus <em>Combo</em>!</span>
+                </div>
+            </section>
+
+            <!-- 2. LAYAR PERMAINAN (KUIS & SIMULASI) -->
+            <section id="screen-game" class="hidden animate-pop">
+                <!-- Bar Status Pemain (Nyawa, Progres, Skor, Combo) -->
+                <div class="bg-white rounded-3xl p-4 shadow-md border border-emerald-100 mb-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <!-- Nyawa (3 Hati) -->
+                        <div class="flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-2xl border border-rose-100" id="lives-container">
+                            <!-- Diisi via JS -->
+                        </div>
+
+                        <!-- Nomor Soal & Kategori -->
+                        <div class="text-center">
+                            <span id="game-category-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                                Kategori
+                            </span>
+                            <p class="text-xs font-bold text-slate-500 mt-1">
+                                Pertanyaan <span id="question-counter" class="text-slate-800">1 / 10</span>
+                            </p>
+                        </div>
+
+                        <!-- Skor & Streak -->
+                        <div class="flex items-center gap-2">
+                            <div id="streak-badge" class="hidden px-2.5 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-800 text-xs font-extrabold items-center gap-1">
+                                🔥 <span id="streak-count">2</span>x
+                            </div>
+                            <div class="bg-emerald-50 px-3.5 py-1.5 rounded-2xl border border-emerald-200 text-right">
+                                <span class="text-[10px] uppercase font-bold text-emerald-600 block leading-none">Poin</span>
+                                <span id="score-display" class="font-display font-black text-base sm:text-lg text-emerald-900">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar & Timer Bar -->
+                    <div class="space-y-1.5">
+                        <!-- Progres Soal -->
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 10%;"></div>
+                        </div>
+                        <!-- Timer Bar (jika aktif) -->
+                        <div id="timer-bar-wrapper" class="w-full h-2 bg-amber-100 rounded-full overflow-hidden flex items-center">
+                            <div id="timer-bar" class="h-full bg-amber-500 rounded-full transition-all duration-100" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Pertanyaan / Skenario -->
+                <div id="question-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-emerald-100 mb-4">
+                    <!-- Ilustrasi / Emoji Konteks -->
+                    <div class="flex items-start gap-4 mb-5">
+                        <div id="question-emoji" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-3xl sm:text-4xl shrink-0">
+                            📖
+                        </div>
+                        <div class="flex-grow">
+                            <span id="question-topic" class="inline-block text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1">
+                                Topik Pelajaran
+                            </span>
+                            <h3 id="question-text" class="font-display font-extrabold text-lg sm:text-xl text-slate-800 leading-snug">
+                                Memuat pertanyaan...
+                            </h3>
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Jawaban -->
+                    <div id="options-container" class="grid grid-cols-1 gap-3">
+                        <!-- Tombol opsi jawaban akan dirender secara dinamis -->
+                    </div>
+                </div>
+
+                <!-- Kotak Hikmah / Pembahasan Edukatif (Muncul setelah menjawab) -->
+                <div id="feedback-box" class="hidden rounded-3xl p-5 sm:p-6 shadow-md border-2 mb-4 animate-pop">
+                    <div class="flex items-start gap-3.5">
+                        <div id="feedback-icon" class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shrink-0">
+                            💡
+                        </div>
+                        <div class="flex-grow">
+                            <h4 id="feedback-title" class="font-display font-extrabold text-base sm:text-lg mb-1">
+                                Penjelasan & Hikmah
+                            </h4>
+                            <p id="feedback-explanation" class="text-sm sm:text-base leading-relaxed mb-4">
+                                Isi penjelasan edukatif akan muncul di sini.
+                            </p>
+                            <button id="btn-next-question" onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm game-btn game-btn-emerald flex items-center justify-center gap-2">
+                                <span>Lanjut Pertanyaan Berikutnya</span>
+                                <span>➡️</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. LAYAR HASIL & EVALUASI BELAJAR -->
+            <section id="screen-result" class="hidden animate-pop">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-emerald-100 text-center">
+                    <!-- Lencana Peringkat -->
+                    <div id="result-badge-icon" class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-5xl shadow-lg mb-4 border-4 border-amber-100">
+                        🏅
+                    </div>
+
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase tracking-wider mb-2">
+                        Gelar Pencapaianmu
+                    </span>
+                    <h2 id="result-rank-title" class="font-display font-black text-2xl sm:text-3xl text-emerald-950 mb-2">
+                        Duta Kebaikan
+                    </h2>
+                    <p id="result-subtitle" class="text-slate-600 text-sm sm:text-base max-w-lg mx-auto mb-6">
+                        Luar biasa! Kamu telah menyelesaikan tantangan dengan penuh semangat belajar.
+                    </p>
+
+                    <!-- Statistik Ringkas -->
+                    <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-6">
+                        <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-100">
+                            <span class="block text-xs font-bold text-emerald-600">Total Poin</span>
+                            <span id="result-score" class="font-display font-black text-xl sm:text-2xl text-emerald-900">0</span>
+                        </div>
+                        <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-100">
+                            <span class="block text-xs font-bold text-amber-600">Jawaban Tepat</span>
+                            <span id="result-correct" class="font-display font-black text-xl sm:text-2xl text-amber-900">0/10</span>
+                        </div>
+                        <div class="bg-teal-50 p-3.5 rounded-2xl border border-teal-100">
+                            <span class="block text-xs font-bold text-teal-600">Combo Terbaik</span>
+                            <span id="result-max-streak" class="font-display font-black text-xl sm:text-2xl text-teal-900">0x</span>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Materi / Catatan Belajar -->
+                    <div id="review-section" class="text-left bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 mb-6">
+                        <h4 class="font-display font-extrabold text-sm sm:text-base text-slate-800 mb-2 flex items-center gap-2">
+                            <span>📚</span> Catatan Evaluasi & Hikmah Belajar:
+                        </h4>
+                        <div id="review-list" class="space-y-2.5 text-xs sm:text-sm text-slate-700 max-h-56 overflow-y-auto pr-1">
+                            <!-- Diisi via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi Akhir -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <button onclick="restartCurrentMode()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-white font-display font-bold text-sm game-btn game-btn-amber">
+                            🔄 Ulangi Mode Ini
+                        </button>
+                        <button onclick="showScreen('home')" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm game-btn game-btn-emerald">
+                            🏠 Pilih Mode Lainnya
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ==================== MODAL KONFIRMASI KUSTOM (PENGGANTI ALERT/CONFIRM) ==================== -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-emerald-100 animate-pop text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mb-3">
+                🤔
+            </div>
+            <h3 id="modal-title" class="font-display font-extrabold text-lg text-slate-800 mb-2">Kembali ke Menu Utama?</h3>
+            <p id="modal-message" class="text-sm text-slate-600 mb-5">
+                Progres permainanmu saat ini tidak akan tersimpan jika keluar sekarang.
+            </p>
+            <div class="flex items-center gap-3">
+                <button onclick="closeModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
+                    Lanjut Main
+                </button>
+                <button id="modal-confirm-btn" onclick="executeReturnHome()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm transition-colors">
+                    Ya, Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="w-full py-4 text-center text-xs text-slate-500">
+        <p>Dibuat untuk pembelajaran nilai moral, toleransi, dan ilmu agama yang menyenangkan ✨</p>
+    </footer>
+
+    <!-- ==================== LOGIKA JAVASCRIPT & DATABASE SOAL ==================== -->
+    <script>
+        /* =========================================================================
+           1. SISTEM AUDIO WEB AUDIO API (TANPA FILE EKSTERNAL)
+           ========================================================================= */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(300, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'correct') {
+                    // Nada ceria naik (C5 -> E5 -> G5)
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.09);
+                    osc.frequency.setValueAtTime(783.99, now + 0.18);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.38);
+                    osc.start(now);
+                    osc.stop(now + 0.38);
+                } else if (type === 'wrong') {
+                    // Nada lembut menurun
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.linearRampToValueAtTime(165, now + 0.28);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'win') {
+                    // Fanfare kemenangan
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, now + idx * 0.11);
+                        g.gain.setValueAtTime(0.18, now + idx * 0.11);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.11 + 0.3);
+                        o.start(now + idx * 0.11);
+                        o.stop(now + idx * 0.11 + 0.3);
+                    });
+                }
+            } catch (e) {
+                // Abaikan jika browser memblokir autoplay audio sebelum interaksi
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playTone('click');
+        }
+
+        /* =========================================================================
+           2. BANK DATA SOAL & SKENARIO EDUKATIF
+           ========================================================================= */
+        const GAME_DATA = {
+            nusantara: {
+                title: "Keragaman Agama Nusantara",
+                questions: [
+                    {
+                        topic: "Tempat Ibadah",
+                        emoji: "🛕",
+                        question: "Tempat ibadah umat beragama Buddha yang sering digunakan untuk bermeditasi dan berdoa disebut...",
+                        options: ["Pura", "Vihara (Wihara)", "Klenteng", "Gereja"],
+                        correctIndex: 1,
+                        explanation: "Vihara (atau Wihara) adalah tempat ibadah umat Buddha. Sedangkan Pura untuk umat Hindu, Klenteng untuk umat Konghucu, dan Gereja untuk umat Kristen/Katolik."
+                    },
+                    {
+                        topic: "Kitab Suci",
+                        emoji: "📜",
+                        question: "Kitab suci yang menjadi pedoman utama bagi umat beragama Hindu adalah...",
+                        options: ["Tripitaka", "Weda", "Alkitab", "Si Shu Wu Jing"],
+                        correctIndex: 1,
+                        explanation: "Weda adalah kitab suci agama Hindu. Tripitaka adalah kitab suci agama Buddha, Alkitab untuk Kristen dan Katolik, serta Si Shu Wu Jing untuk Konghucu."
+                    },
+                    {
+                        topic: "Hari Raya Keagamaan",
+                        emoji: "🕯️",
+                        question: "Hari raya umat Hindu yang dirayakan dengan menyepi (Catur Brata Penyepian) untuk introspeksi diri disebut...",
+                        options: ["Galungan", "Nyepi", "Waisak", "Vesak"],
+                        correctIndex: 1,
+                        explanation: "Hari Raya Nyepi adalah perayaan Tahun Baru Saka bagi umat Hindu yang diisi dengan keheningan, puasa, dan perenungan diri."
+                    },
+                    {
+                        topic: "Hari Raya Keagamaan",
+                        emoji: "🏮",
+                        question: "Perayaan Tahun Baru Imlek dan Cap Go Meh sangat erat kaitannya dengan tradisi umat beragama...",
+                        options: ["Konghucu", "Hindu", "Kristen", "Katolik"],
+                        correctIndex: 0,
+                        explanation: "Umat Konghucu merayakan Tahun Baru Imlek sebagai wujud syukur kepada Tuhan (Tian) atas pergantian musim dan harapan keberkahan."
+                    },
+                    {
+                        topic: "Hari Raya Keagamaan",
+                        emoji: "🪷",
+                        question: "Hari Raya Waisak memperingati tiga peristiwa penting dalam kehidupan Siddhartha Gautama bagi umat...",
+                        options: ["Hindu", "Buddha", "Konghucu", "Katolik"],
+                        correctIndex: 1,
+                        explanation: "Tri Suci Waisak memperingati kelahiran Pangeran Siddhartha, pencapaian penerangan sempurna menjadi Buddha, dan wafatnya (Parinibbana)."
+                    },
+                    {
+                        topic: "Nilai Universal",
+                        emoji: "🤝",
+                        question: "Sikap saling menghormati dan menghargai perbedaan keyakinan antarumat beragama disebut...",
+                        options: ["Egoisme", "Toleransi", "Fanatisme", "Individualisme"],
+                        correctIndex: 1,
+                        explanation: "Toleransi beragama adalah sikap saling menghormati hak beribadah orang lain tanpa memaksakan keyakinan, sehingga tercipta kerukunan."
+                    },
+                    {
+                        topic: "Tempat Ibadah",
+                        emoji: "🕌",
+                        question: "Masjid Istiqlal yang merupakan salah satu masjid terbesar di Asia Tenggara berdiri berdampingan dengan...",
+                        options: ["Gereja Katedral Jakarta", "Pura Besakih", "Candi Borobudur", "Klenteng Sam Poo Kong"],
+                        correctIndex: 0,
+                        explanation: "Masjid Istiqlal dan Gereja Katedral Jakarta berdiri berseberangan sebagai simbol kerukunan dan persaudaraan antarumat beragama di Nusantara."
+                    },
+                    {
+                        topic: "Hari Raya Keagamaan",
+                        emoji: "🎄",
+                        question: "Hari raya umat Kristen dan Katolik yang diperingati setiap tanggal 25 Desember adalah...",
+                        options: ["Paskah", "Kenaikan Isa Almasih", "Natal", "Pentakosta"],
+                        correctIndex: 2,
+                        explanation: "Hari Raya Natal diperingati umat Kristiani setiap 25 Desember sebagai hari kelahiran Yesus Kristus dengan pesan damai dan kasih."
+                    },
+                    {
+                        topic: "Nilai Kebaikan",
+                        emoji: "✨",
+                        question: "Dalam ajaran agama Konghucu, lima kebajikan utama yang harus dimiliki manusia dikenal dengan istilah...",
+                        options: ["Wu Chang", "Pancasila Buddhis", "Tri Hita Karana", "Dasasila"],
+                        correctIndex: 0,
+                        explanation: "Wu Chang adalah lima sifat mulia dalam ajaran Konghucu: Ren (cinta kasih), Yi (kebenaran/keadilan), Li (kesusilaan), Zhi (kebijaksanaan), dan Xin (dapat dipercaya)."
+                    },
+                    {
+                        topic: "Harmoni Alam",
+                        emoji: "🌿",
+                        question: "Filosofi harmoni dalam agama Hindu Bali yang mengajarkan hubungan harmonis dengan Tuhan, sesama manusia, dan alam disebut...",
+                        options: ["Tri Hita Karana", "Karma Phala", "Tat Twam Asi", "Dharma"],
+                        correctIndex: 0,
+                        explanation: "Tri Hita Karana berarti tiga penyebab kebahagiaan: menjaga keharmonisan dengan Tuhan (Parahyangan), sesama manusia (Pawongan), dan lingkungan alam (Palemahan)."
+                    }
+                ]
+            },
+            islam: {
+                title: "Khazanah Pendidikan Islam",
+                questions: [
+                    {
+                        topic: "Rukun Islam",
+                        emoji: "🕋",
+                        question: "Urutan Rukun Islam yang ketiga adalah...",
+                        options: ["Mendirikan Shalat", "Menunaikan Zakat", "Berpuasa di Bulan Ramadhan", "Menunaikan Ibadah Haji"],
+                        correctIndex: 1,
+                        explanation: "Lima Rukun Islam secara berurutan adalah: (1) Syahadat, (2) Shalat, (3) Zakat, (4) Puasa Ramadhan, dan (5) Haji bagi yang mampu."
+                    },
+                    {
+                        topic: "Rukun Iman",
+                        emoji: "🌟",
+                        question: "Percaya kepada Qada dan Qadar (ketetapan dan takdir Allah SWT) merupakan Rukun Iman yang ke-...",
+                        options: ["Empat", "Lima", "Enam", "Tiga"],
+                        correctIndex: 2,
+                        explanation: "Rukun Iman berjumlah enam, dan yang keenam adalah iman kepada Qada dan Qadar disertai ikhtiar (usaha) serta tawakal."
+                    },
+                    {
+                        topic: "Sejarah Para Nabi",
+                        emoji: "🚢",
+                        question: "Nabi yang diberi mukjizat oleh Allah SWT dapat membuat bahtera (kapal) besar untuk menyelamatkan umatnya dari banjir bah adalah...",
+                        options: ["Nabi Musa AS", "Nabi Nuh AS", "Nabi Ibrahim AS", "Nabi Sulaiman AS"],
+                        correctIndex: 1,
+                        explanation: "Nabi Nuh AS berdakwah dengan penuh kesabaran selama ratusan tahun dan membangun kapal besar atas perintah Allah SWT."
+                    },
+                    {
+                        topic: "Akhlak Terpuji",
+                        emoji: "💎",
+                        question: "Sifat wajib bagi Rasul yang artinya 'dapat dipercaya' dan menjadi gelar Nabi Muhammad SAW sejak muda (Al-Amin) adalah...",
+                        options: ["Siddiq", "Amanah", "Tabligh", "Fathanah"],
+                        correctIndex: 1,
+                        explanation: "Amanah artinya dapat dipercaya. Nabi Muhammad SAW dijuluki Al-Amin oleh penduduk Mekah karena kejujuran dan sifat amanahnya."
+                    },
+                    {
+                        topic: "Kitab Suci",
+                        emoji: "📖",
+                        question: "Kitab suci yang diturunkan Allah SWT kepada Nabi Daud AS adalah...",
+                        options: ["Taurat", "Zabur", "Injil", "Al-Qur'an"],
+                        correctIndex: 1,
+                        explanation: "Kitab Zabur diturunkan kepada Nabi Daud AS, Taurat kepada Nabi Musa AS, Injil kepada Nabi Isa AS, dan Al-Qur'an kepada Nabi Muhammad SAW."
+                    },
+                    {
+                        topic: "Ibadah",
+                        emoji: "🌙",
+                        question: "Malam yang lebih baik daripada seribu bulan pada sepuluh malam terakhir bulan Ramadhan disebut...",
+                        options: ["Nuzulul Qur'an", "Lailatul Qadar", "Isra Mi'raj", "Asyura"],
+                        correctIndex: 1,
+                        explanation: "Lailatul Qadar adalah malam penuh kemuliaan di bulan Ramadhan di mana pahala ibadah dilipatgandakan lebih baik dari seribu bulan."
+                    },
+                    {
+                        topic: "Akhlak kepada Orang Tua",
+                        emoji: "❤️",
+                        question: "Sikap berbakti, berbuat baik, dan memuliakan kedua orang tua dalam Islam dikenal dengan istilah...",
+                        options: ["Birrul Walidain", "Silaturahmi", "Husnuzan", "Tawadhu"],
+                        correctIndex: 0,
+                        explanation: "Birrul Walidain adalah berbakti kepada kedua orang tua dengan bertutur kata lembut, mendoakan, dan membantu mereka."
+                    },
+                    {
+                        topic: "Malaikat Allah",
+                        emoji: "✨",
+                        question: "Malaikat yang bertugas menyampaikan wahyu dari Allah SWT kepada para Nabi dan Rasul adalah...",
+                        options: ["Malaikat Mikail", "Malaikat Jibril", "Malaikat Israfil", "Malaikat Raqib"],
+                        correctIndex: 1,
+                        explanation: "Malaikat Jibril bertugas menyampaikan wahyu. Malaikat Mikail membagikan rezeki, dan Malaikat Israfil meniup sangkakala."
+                    },
+                    {
+                        topic: "Sifat Terpuji",
+                        emoji: "🌱",
+                        question: "Sikap rendah hati, tidak sombong, dan menghargai orang lain meskipun memiliki kelebihan disebut...",
+                        options: ["Takabur", "Tawadhu", "Riya", "Qana'ah"],
+                        correctIndex: 1,
+                        explanation: "Tawadhu adalah sifat rendah hati. Orang yang tawadhu menyadari bahwa segala kelebihan berasal dari Allah SWT."
+                    },
+                    {
+                        topic: "Sejarah Islam",
+                        emoji: "🕌",
+                        question: "Peristiwa perjalanan malam Nabi Muhammad SAW dari Masjidil Haram ke Masjidil Aqsa lalu naik ke Sidratul Muntaha disebut...",
+                        options: ["Fathu Makkah", "Isra Mi'raj", "Hijrah", "Perang Badar"],
+                        correctIndex: 1,
+                        explanation: "Dalam peristiwa Isra Mi'raj, Nabi Muhammad SAW menerima perintah kewajiban shalat lima waktu sehari semalam."
+                    }
+                ]
+            },
+            akhlak: {
+                title: "Simulasi Budi Pekerti",
+                questions: [
+                    {
+                        topic: "Nilai Kejujuran",
+                        emoji: "👛",
+                        question: "Saat berjalan pulang sekolah, kamu menemukan sebuah dompet berisi uang dan kartu identitas di trotoar. Tidak ada orang lain di sekitar sana. Apa tindakan terbaikmu?",
+                        options: [
+                            "Mengambil uangnya saja lalu membuang dompetnya agar tidak ketahuan.",
+                            "Menyerahkan dompet tersebut kepada petugas keamanan, guru, atau mengembalikannya sesuai alamat identitas.",
+                            "Membiarkannya tergeletak begitu saja di jalan karena bukan urusan kita."
+                        ],
+                        correctIndex: 1,
+                        explanation: "Kejujuran dan amanah adalah mahkota akhlak mulia dalam semua agama. Mengembalikan barang temuan kepada pemiliknya membawa ketenangan hati dan keberkahan."
+                    },
+                    {
+                        topic: "Toleransi Bertetangga",
+                        emoji: "🏘️",
+                        question: "Tetangga sebelah rumahmu yang berbeda agama sedang merayakan hari raya keagamaannya dan suasana rumahnya cukup ramai oleh keluarga yang berkunjung. Sikapmu sebaiknya...",
+                        options: [
+                            "Menjaga ketenangan, mengucapkan selamat atas hari bahagianya dengan santun, dan menghormati acara mereka.",
+                            "Merasa terganggu dan menyalakan musik keras-keras di rumah.",
+                            "Mengejek tradisi yang sedang mereka lakukan."
+                        ],
+                        correctIndex: 0,
+                        explanation: "Menghormati tetangga yang sedang merayakan hari besar keagamaannya adalah wujud nyata kerukunan dan kasih sayang antarumat beragama."
+                    },
+                    {
+                        topic: "Bakti kepada Orang Tua",
+                        emoji: "🏡",
+                        question: "Ibu terlihat sangat kelelahan setelah bekerja dan membereskan rumah, sementara kamu sedang asyik bermain game di ponsel. Apa yang sebaiknya kamu lakukan?",
+                        options: [
+                            "Pura-pura tidak melihat agar bisa menyelesaikan permainan.",
+                            "Segera menghentikan permainan, menawarkan bantuan membuatkan minuman, atau membantu merapikan rumah.",
+                            "Meminta ibu menyiapkan makanan karena kamu lapar."
+                        ],
+                        correctIndex: 1,
+                        explanation: "Peka terhadap kelelahan orang tua dan ringan tangan membantu mereka merupakan bentuk bakti yang sangat dicintai Tuhan."
+                    },
+                    {
+                        topic: "Kejujuran Akademik",
+                        emoji: "📝",
+                        question: "Saat ujian berlangsung, kamu lupa rumus untuk menjawab soal sulit. Teman sebangkumu diam-diam menyodorkan kertas contekan. Sikapmu adalah...",
+                        options: [
+                            "Menyalinnya cepat-cepat mumpung pengawas tidak melihat.",
+                            "Menolak dengan halus dan berusaha mengerjakan semampunya dengan jujur.",
+                            "Memarahi teman tersebut dengan suara keras hingga mengganggu kelas."
+                        ],
+                        correctIndex: 1,
+                        explanation: "Nilai yang didapat dengan kejujuran jauh lebih berharga daripada nilai tinggi hasil mencontek. Kejujuran melatih integritas diri sejak dini."
+                    },
+                    {
+                        topic: "Empati & Kepedulian",
+                        emoji: "🎒",
+                        question: "Di kelasmu ada siswa pindahan baru yang tampak pemalu dan belum memiliki teman saat jam istirahat. Tindakan terpuji yang bisa kamu lakukan adalah...",
+                        options: [
+                            "Menghampirinya, tersenyum, berkenalan, dan mengajaknya makan siang bersama.",
+                            "Membicarakannya dari kejauhan bersama teman-teman lama.",
+                            "Membiarkannya sendirian sampai ia berani menyapa duluan."
+                        ],
+                        correctIndex: 0,
+                        explanation: "Menyambut orang baru dengan ramah dan hangat menghilangkan rasa kesepian dan menumbuhkan persaudaraan."
+                    },
+                    {
+                        topic: "Menjaga Amanah & Lingkungan",
+                        emoji: "🌳",
+                        question: "Kamu melihat temanmu membuang bungkus makanan ringan ke selokan sekolah setelah jajan di kantin. Bagaimana cara menegurnya dengan bijak?",
+                        options: [
+                            "Memarahinya di depan banyak orang agar ia malu.",
+                            "Mengingatkannya dengan sopan bahwa sampah di selokan bisa menyebabkan banjir, lalu mengajaknya membuang ke tempat sampah.",
+                            "Ikut membuang sampah di tempat yang sama."
+                        ],
+                        correctIndex: 1,
+                        explanation: "Menjaga kebersihan lingkungan adalah bagian dari iman dan tanggung jawab manusia terhadap alam. Menasihati dengan santun akan lebih mudah diterima."
+                    },
+                    {
+                        topic: "Etika Digital",
+                        emoji: "📱",
+                        question: "Di grup obrolan teman sekolah, beredar kabar yang belum jelas kebenarannya dan berisi ejekan terhadap seseorang. Sikap bijakmu adalah...",
+                        options: [
+                            "Langsung meneruskannya ke grup lain agar ramai.",
+                            "Tidak ikut menyebarkannya, memeriksa kebenaran berita (tabayyun), dan mengingatkan agar menjaga lisan/tulisan.",
+                            "Ikut menambahkan komentar ejekan."
+                        ],
+                        correctIndex: 1,
+                        explanation: "Semua agama mengajarkan untuk menjaga ucapan dan tulisan agar tidak menyakiti orang lain atau menyebarkan fitnah."
+                    },
+                    {
+                        topic: "Keberanian Mengakui Kesalahan",
+                        emoji: "🏺",
+                        question: "Saat bermain bola di halaman rumah, tendanganmu tidak sengaja memecahkan pot bunga kesayangan ayah. Tidak ada yang melihat kejadian itu. Apa tindakanmu?",
+                        options: [
+                            "Menyembunyikan pecahan pot di semak-semak agar tidak dimarahi.",
+                            "Menyalahkan kucing peliharaan yang lewat di halaman.",
+                            "Menemui ayah dengan jujur, meminta maaf dengan tulus, dan bersedia membantu membersihkannya."
+                        ],
+                        correctIndex: 2,
+                        explanation: "Berani mengakui kesalahan dan meminta maaf dengan tulus adalah tanda jiwa yang besar, bertanggung jawab, dan dewasa."
+                    }
+                ]
+            }
+        };
+
+        /* =========================================================================
+           3. STATE PERMAINAN
+           ========================================================================= */
+        let currentMode = 'nusantara';
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let lives = 3;
+        let streak = 0;
+        let maxStreak = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+        let reviewHistory = [];
+
+        // Pengaturan Timer
+        let timerEnabled = true;
+        let timerInterval = null;
+        const TIME_PER_QUESTION = 25; // detik
+        let timeLeft = TIME_PER_QUESTION;
+
+        // Memuat skor tertinggi dari localStorage
+        let highScore = parseInt(localStorage.getItem('agama_game_highscore') || '0', 10);
+        document.getElementById('high-score-display').textContent = `${highScore} Poin`;
+
+        /* =========================================================================
+           4. NAVIGASI LAYAR & PENGATURAN
+           ========================================================================= */
+        function showScreen(screenName) {
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+
+            const target = document.getElementById(`screen-${screenName}`);
+            target.classList.remove('hidden');
+            // Picu ulang animasi pop
+            target.classList.remove('animate-pop');
+            void target.offsetWidth;
+            target.classList.add('animate-pop');
+        }
+
+        function toggleTimerSetting() {
+            playTone('click');
+            timerEnabled = !timerEnabled;
+            const label = document.getElementById('timer-label');
+            const btn = document.getElementById('btn-toggle-timer');
+            const barWrapper = document.getElementById('timer-bar-wrapper');
+
+            if (timerEnabled) {
+                label.textContent = 'Timer: Aktif';
+                btn.classList.remove('bg-slate-100', 'border-slate-200', 'text-slate-500');
+                btn.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+                if (barWrapper) barWrapper.classList.remove('hidden');
+            } else {
+                label.textContent = 'Timer: Mati';
+                btn.classList.remove('bg-amber-50', 'border-amber-200', 'text-amber-800');
+                btn.classList.add('bg-slate-100', 'border-slate-200', 'text-slate-500');
+                clearInterval(timerInterval);
+                if (barWrapper) barWrapper.classList.add('hidden');
+            }
+        }
+
+        function confirmReturnHome() {
+            playTone('click');
+            const gameVisible = !document.getElementById('screen-game').classList.contains('hidden');
+            if (gameVisible && currentIndex < activeQuestions.length) {
+                document.getElementById('custom-modal').classList.remove('hidden');
+            } else {
+                clearInterval(timerInterval);
+                showScreen('home');
+            }
+        }
+
+        function closeModal() {
+            playTone('click');
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function executeReturnHome() {
+            playTone('click');
+            clearInterval(timerInterval);
+            document.getElementById('custom-modal').classList.add('hidden');
+            showScreen('home');
+        }
+
+        /* =========================================================================
+           5. MEKANISME INTI PERMAINAN
+           ========================================================================= */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function startGame(mode) {
+            playTone('click');
+            currentMode = mode;
+            const modeObj = GAME_DATA[mode];
+
+            // Acak urutan soal agar setiap sesi terasa segar
+            activeQuestions = shuffleArray(modeObj.questions);
+            currentIndex = 0;
+            score = 0;
+            lives = 3;
+            streak = 0;
+            maxStreak = 0;
+            correctCount = 0;
+            reviewHistory = [];
+
+            document.getElementById('game-category-badge').textContent = modeObj.title;
+            updateHUD();
+            showScreen('game');
+            loadQuestion();
+        }
+
+        function restartCurrentMode() {
+            startGame(currentMode);
+        }
+
+        function updateHUD() {
+            // Render Nyawa (3 Hati)
+            const livesContainer = document.getElementById('lives-container');
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const heart = document.createElement('span');
+                heart.className = i < lives ? 'text-base sm:text-lg heart-beat' : 'text-base sm:text-lg opacity-25 grayscale';
+                heart.textContent = '❤️';
+                livesContainer.appendChild(heart);
+            }
+
+            // Skor & Counter
+            document.getElementById('score-display').textContent = score;
+            document.getElementById('question-counter').textContent = `${Math.min(currentIndex + 1, activeQuestions.length)} / ${activeQuestions.length}`;
+
+            // Streak Badge
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                streakBadge.classList.remove('hidden');
+                streakBadge.classList.add('flex');
+                document.getElementById('streak-count').textContent = streak;
+            } else {
+                streakBadge.classList.add('hidden');
+                streakBadge.classList.remove('flex');
+            }
+
+            // Progress Bar
+            const pct = ((currentIndex) / activeQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            clearInterval(timerInterval);
+
+            const q = activeQuestions[currentIndex];
+            updateHUD();
+
+            // Sembunyikan kotak feedback
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+
+            // Isi konten soal
+            document.getElementById('question-emoji').textContent = q.emoji;
+            document.getElementById('question-topic').textContent = q.topic;
+            document.getElementById('question-text').textContent = q.question;
+
+            // Render tombol pilihan jawaban
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:bg-emerald-50 hover:border-emerald-400 transition-all flex items-center gap-3.5 group focus:outline-none';
+                btn.onclick = () => selectAnswer(idx);
+
+                btn.innerHTML = `
+                    <span class="w-9 h-9 rounded-xl bg-white border-2 border-slate-200 group-hover:border-emerald-500 group-hover:bg-emerald-600 group-hover:text-white font-display font-extrabold text-sm text-slate-700 flex items-center justify-center shrink-0 transition-colors">
+                        ${letters[idx]}
+                    </span>
+                    <span class="font-medium text-sm sm:text-base text-slate-800 leading-snug">${optText}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Jalankan Timer jika diaktifkan
+            const timerWrapper = document.getElementById('timer-bar-wrapper');
+            if (timerEnabled) {
+                timerWrapper.classList.remove('hidden');
+                startQuestionTimer();
+            } else {
+                timerWrapper.classList.add('hidden');
+            }
+        }
+
+        function startQuestionTimer() {
+            timeLeft = TIME_PER_QUESTION;
+            const timerBar = document.getElementById('timer-bar');
+            timerBar.style.width = '100%';
+            timerBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-100';
+
+            timerInterval = setInterval(() => {
+                timeLeft -= 0.1;
+                const percentage = Math.max(0, (timeLeft / TIME_PER_QUESTION) * 100);
+                timerBar.style.width = `${percentage}%`;
+
+                if (percentage < 30) {
+                    timerBar.classList.remove('bg-amber-500');
+                    timerBar.classList.add('bg-rose-500');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 100);
+        }
+
+        function handleTimeOut() {
+            if (isAnswered) return;
+            isAnswered = true;
+            playTone('wrong');
+
+            const q = activeQuestions[currentIndex];
+            lives = Math.max(0, lives - 1);
+            streak = 0;
+
+            reviewHistory.push({
+                question: q.question,
+                correctAnswer: q.options[q.correctIndex],
+                isCorrect: false,
+                explanation: q.explanation
+            });
+
+            highlightOptions(-1, q.correctIndex);
+            updateHUD();
+            showFeedback(false, "Waktu Habis! ⏰", q.explanation);
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (isAnswered) return;
+            isAnswered = true;
+            clearInterval(timerInterval);
+
+            const q = activeQuestions[currentIndex];
+            const isCorrect = selectedIndex === q.correctIndex;
+
+            if (isCorrect) {
+                playTone('correct');
+                streak++;
+                if (streak > maxStreak) maxStreak = streak;
+                correctCount++;
+
+                // Hitung skor + bonus streak + bonus kecepatan
+                const streakBonus = (streak - 1) * 20;
+                const timeBonus = timerEnabled ? Math.round(timeLeft * 2) : 15;
+                const earned = 100 + streakBonus + timeBonus;
+                score += earned;
+
+                reviewHistory.push({
+                    question: q.question,
+                    correctAnswer: q.options[q.correctIndex],
+                    isCorrect: true,
+                    explanation: q.explanation
+                });
+
+                highlightOptions(selectedIndex, q.correctIndex);
+                updateHUD();
+                showFeedback(true, `MasyaAllah / Luar Biasa! Tepat Sekali (+${earned} Poin)`, q.explanation);
+            } else {
+                playTone('wrong');
+                lives = Math.max(0, lives - 1);
+                streak = 0;
+
+                // Efek getar pada kartu soal
+                const card = document.getElementById('question-card');
+                card.classList.add('animate-shake');
+                setTimeout(() => card.classList.remove('animate-shake'), 450);
+
+                reviewHistory.push({
+                    question: q.question,
+                    correctAnswer: q.options[q.correctIndex],
+                    isCorrect: false,
+                    explanation: q.explanation
+                });
+
+                highlightOptions(selectedIndex, q.correctIndex);
+                updateHUD();
+                showFeedback(false, "Kurang Tepat, Mari Belajar Bersama! 💡", q.explanation);
+            }
+        }
+
+        function highlightOptions(selectedIndex, correctIndex) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-emerald-50', 'hover:border-emerald-400');
+
+                const badge = btn.querySelector('span:first-child');
+
+                if (idx === correctIndex) {
+                    btn.classList.remove('border-slate-200', 'bg-slate-50/70');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-200');
+                    badge.classList.remove('bg-white', 'border-slate-200', 'text-slate-700');
+                    badge.classList.add('bg-emerald-600', 'border-emerald-600', 'text-white');
+                    badge.textContent = '✓';
+                } else if (idx === selectedIndex) {
+                    btn.classList.remove('border-slate-200', 'bg-slate-50/70');
+                    btn.classList.add('border-rose-400', 'bg-rose-50');
+                    badge.classList.remove('bg-white', 'border-slate-200', 'text-slate-700');
+                    badge.classList.add('bg-rose-500', 'border-rose-500', 'text-white');
+                    badge.textContent = '✕';
+                } else {
+                    btn.classList.add('opacity-55');
+                }
+            });
+        }
+
+        function showFeedback(isCorrect, title, explanation) {
+            const box = document.getElementById('feedback-box');
+            const icon = document.getElementById('feedback-icon');
+            const titleEl = document.getElementById('feedback-title');
+            const expEl = document.getElementById('feedback-explanation');
+            const nextBtn = document.getElementById('btn-next-question');
+
+            box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-950', 'bg-amber-50', 'border-amber-300', 'text-amber-950');
+            icon.classList.remove('bg-emerald-200', 'bg-amber-200');
+
+            if (isCorrect) {
+                box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-950');
+                icon.classList.add('bg-emerald-200');
+                icon.textContent = '🌟';
+            } else {
+                box.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+                icon.classList.add('bg-amber-200');
+                icon.textContent = '📖';
+            }
+
+            titleEl.textContent = title;
+            expEl.textContent = explanation;
+
+            // Ubah teks tombol jika nyawa habis atau soal terakhir
+            if (lives <= 0) {
+                nextBtn.innerHTML = '<span>Lihat Hasil Belajarmu</span> <span>📊</span>';
+            } else if (currentIndex + 1 >= activeQuestions.length) {
+                nextBtn.innerHTML = '<span>Selesai & Lihat Peringkat</span> <span>🏆</span>';
+            } else {
+                nextBtn.innerHTML = '<span>Lanjut Pertanyaan Berikutnya</span> <span>➡️</span>';
+            }
+
+            // Gulir halus ke kotak penjelasan pada layar kecil
+            setTimeout(() => {
+                box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function nextQuestion() {
+            playTone('click');
+            if (lives <= 0 || currentIndex + 1 >= activeQuestions.length) {
+                finishGame();
+            } else {
+                currentIndex++;
+                loadQuestion();
+            }
+        }
+
+        /* =========================================================================
+           6. LAYAR HASIL & EVALUASI
+           ========================================================================= */
+        function finishGame() {
+            clearInterval(timerInterval);
+            playTone('win');
+
+            // Update Progress Bar ke 100%
+            document.getElementById('progress-bar').style.width = '100%';
+
+            // Simpan High Score baru jika terlampaui
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('agama_game_highscore', highScore.toString());
+                document.getElementById('high-score-display').textContent = `${highScore} Poin`;
+            }
+
+            const total = activeQuestions.length;
+            const accuracy = (correctCount / total) * 100;
+
+            let rankTitle = 'Pemula Bijak';
+            let badgeEmoji = '🌱';
+            let subtitle = 'Teruslah belajar dan membaca hikmah dari setiap pertanyaan. Langkah kecil hari ini adalah awal kebijaksanaan!';
+
+            if (accuracy >= 85) {
+                rankTitle = 'Cendekiawan Muda Berakhlak';
+                badgeEmoji = '👑';
+                subtitle = 'Luar biasa! Pemahamanmu tentang nilai keagamaan, toleransi, dan budi pekerti sangat mengagumkan!';
+            } else if (accuracy >= 65) {
+                rankTitle = 'Duta Kebaikan & Toleransi';
+                badgeEmoji = '🏅';
+                subtitle = 'Hebat sekali! Kamu sudah menguasai banyak nilai kebaikan dan wawasan keagamaan dengan baik.';
+            } else if (accuracy >= 40) {
+                rankTitle = 'Pelajar Tekun & Santun';
+                badgeEmoji = '📚';
+                subtitle = 'Bagus! Beberapa soal sudah kamu jawab dengan tepat. Mari tinjau kembali hikmah di bawah ini agar makin paham.';
+            }
+
+            document.getElementById('result-badge-icon').textContent = badgeEmoji;
+            document.getElementById('result-rank-title').textContent = rankTitle;
+            document.getElementById('result-subtitle').textContent = subtitle;
+            document.getElementById('result-score').textContent = score;
+            document.getElementById('result-correct').textContent = `${correctCount}/${total}`;
+            document.getElementById('result-max-streak').textContent = `${maxStreak}x`;
+
+            // Render daftar evaluasi materi
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+            reviewHistory.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = `p-3 rounded-xl border ${item.isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'}`;
+                div.innerHTML = `
+                    <div class="flex items-start gap-2">
+                        <span class="font-bold">${item.isCorrect ? '✅' : '📌'}</span>
+                        <div>
+                            <p class="font-bold text-slate-800">${idx + 1}. ${item.question}</p>
+                            <p class="text-emerald-700 font-semibold mt-0.5">Jawaban Tepat: ${item.correctAnswer}</p>
+                            <p class="text-slate-600 mt-1 text-xs leading-relaxed">${item.explanation}</p>
+                        </div>
+                    </div>
+                `;
+                reviewList.appendChild(div);
+            });
+
+            showScreen('result');
+        }
+    </script>
+</body>
+</html>
