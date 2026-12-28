@@ -1,0 +1,107 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jejak Harta Merdeka</title>
+<meta name="claude:search" content="Permainan treasure hunt pembelajaran sejarah kemerdekaan Malaysia. Baca teka-teki, cari lokasi pada peta, jawab soalan dan kumpul huruf untuk buka peti harta.">
+<style>
+:root{color-scheme:light;--ink:#3a2410;--paper:#f3e2b8;--card:#fff8e6;--sea:#9fd0d0;--land:#c9b168;--red:#a8201a;--gold:#f2b705;--ok:#1f7a3a}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:700 30px Georgia,serif;text-align:center;margin:0 0 4px;color:var(--red)}
+.hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.slots{display:flex;gap:4px}
+.slots span{width:30px;height:36px;border:2px dashed var(--ink);border-radius:6px;display:grid;place-items:center;font:700 20px Georgia,serif}
+.slots span.on{background:var(--gold);border-style:solid}
+.map{position:relative;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--sea)}
+.map svg{display:block;width:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;padding:0;border-radius:50%;border:2px solid var(--ink);background:var(--card);font-size:17px;cursor:pointer}
+.pin b{position:absolute;top:33px;left:50%;transform:translateX(-50%);font:700 11px system-ui;white-space:nowrap;color:var(--ink);pointer-events:none}
+.pin.done{background:var(--gold)}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:14px;margin-top:12px}
+.card p{margin:0 0 10px}
+.opt,.go{display:block;width:100%;font:600 16px system-ui;padding:12px;margin-top:8px;border-radius:8px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;text-align:left}
+.go{background:var(--red);color:#fff;text-align:center}
+.opt:disabled{opacity:.45;text-decoration:line-through}
+button:focus-visible{outline:3px solid #1565c0;outline-offset:2px}
+.msg{font-weight:700;margin-top:10px!important;color:var(--red)}
+.chest{font-size:64px;text-align:center}
+</style>
+<main>
+<h1>Jejak Harta Merdeka</h1>
+<div class="hud"><div class="slots" id="slots" aria-label="Huruf yang dikumpul"></div><strong id="score"></strong></div>
+<div class="map" id="map">
+<svg viewBox="0 0 400 320" aria-hidden="true">
+<path fill="#c9b168" stroke="#3a2410" stroke-width="2" d="M30 30L55 45L75 25L105 50L125 38L160 85L170 140L165 190L185 235L195 290L165 300L135 265L95 235L65 190L55 140L60 110L35 75Z"/>
+<path fill="#c9b168" stroke="#3a2410" stroke-width="2" d="M215 265L240 240L270 225L285 195L320 165L345 110L372 100L378 125L398 145L375 160L392 185L355 190L330 230L295 265L245 285Z"/>
+<rect x="250" y="12" width="138" height="82" rx="6" fill="#e7d49a" stroke="#3a2410" stroke-dasharray="5 4"/>
+<text x="319" y="89" font-size="11" text-anchor="middle" fill="#3a2410">Seberang laut</text>
+<path d="M135 150Q210 40 250 40" fill="none" stroke="#a8201a" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="300" y="305" font-size="20" fill="#3a2410">🧭</text>
+</svg>
+</div>
+<div class="card" id="card" aria-live="polite"></div>
+</main>
+<script>
+const P={
+ as:{n:'Alor Setar',x:50,y:65},bl:{n:'Baling',x:108,y:85},ld:{n:'London',x:319,y:38},kl:{n:'Kuala Lumpur',x:90,y:170},
+ ml:{n:'Melaka',x:110,y:232},jb:{n:'Johor Bahru',x:168,y:275},kk:{n:'Kota Kinabalu',x:343,y:138}};
+// pilihan pertama ialah jawapan betul (dikocok semasa dipaparkan)
+const S=[
+{at:'as',h:'M',clue:'Di bandar negeri Jelapang Padi ini, lahirlah seorang putera pada tahun 1903 yang kelak digelar Bapa Kemerdekaan.',hint:'Ibu negeri Kedah.',q:'Siapakah Bapa Kemerdekaan itu?',a:['Tunku Abdul Rahman Putra Al-Haj','Tun Abdul Razak','Dato’ Onn Jaafar'],f:'Tunku Abdul Rahman kemudian menjadi Perdana Menteri pertama.'},
+{at:'jb',h:'E',clue:'Tahun 1946, orang Melayu bersatu menentang Malayan Union. Sebuah pertubuhan lahir di sebuah istana di hujung selatan Semenanjung.',hint:'Ibu negeri Johor.',q:'Pertubuhan apakah yang ditubuhkan?',a:['UMNO','MCA','MIC'],f:'UMNO dipimpin oleh Dato’ Onn Jaafar. Malayan Union diganti dengan Persekutuan Tanah Melayu pada 1 Februari 1948.'},
+{at:'bl',h:'R',clue:'Disember 1955, sebuah pekan kecil di Kedah menjadi tempat rundingan damai untuk menamatkan Darurat.',hint:'Bukan ibu negeri. Cari pekan berhampiran sempadan Thailand.',q:'Tunku berunding dengan siapa di sana?',a:['Chin Peng','Sir Henry Gurney','Sir Gerald Templer'],f:'Rundingan gagal kerana tiada persetujuan tentang status Parti Komunis Malaya.'},
+{at:'ld',h:'D',clue:'Awal 1956, rombongan kemerdekaan belayar dan terbang jauh ke ibu kota penjajah untuk berunding.',hint:'Lihat kotak seberang laut.',q:'Suruhanjaya manakah yang kemudian merangka Perlembagaan?',a:['Suruhanjaya Reid','Suruhanjaya Cobbold','Suruhanjaya Barnes'],f:'Perjanjian London ditandatangani pada 8 Februari 1956. Suruhanjaya Reid diketuai Lord Reid.'},
+{at:'ml',h:'E',clue:'Pulang membawa berita gembira, Tunku mengumumkan tarikh kemerdekaan di Bandar Hilir, di negeri bersejarah yang terkenal dengan A Famosa.',hint:'Nama negeri dan bandarnya sama.',q:'Bilakah pengumuman itu dibuat?',a:['20 Februari 1956','31 Ogos 1955','16 September 1956'],f:'Orang ramai menyambut tarikh 31 Ogos 1957 dengan penuh semangat.'},
+{at:'kl',h:'K',clue:'31 Ogos 1957. Di sebuah stadium baharu, laungan keramat bergema di hadapan ribuan rakyat.',hint:'Ibu negara.',q:'Berapa kali Tunku melaungkan “Merdeka”?',a:['7 kali','3 kali','5 kali'],f:'Upacara berlangsung di Stadium Merdeka, dan Persekutuan Tanah Melayu pun merdeka.'},
+{at:'kk',h:'A',clue:'Perjalanan belum tamat! Pada 1963 keluarga bertambah besar. Cari bandar di Negeri Di Bawah Bayu.',hint:'Ibu negeri Sabah.',q:'Bilakah Malaysia ditubuhkan?',a:['16 September 1963','31 Ogos 1963','9 Ogos 1965'],f:'Malaysia dibentuk oleh Persekutuan Tanah Melayu, Sabah, Sarawak dan Singapura. Singapura keluar pada 9 Ogos 1965.'}];
+const $=id=>document.getElementById(id),card=$('card');
+let i,score,miss,phase,found;
+const pins={};
+for(const k in P){
+  const b=document.createElement('button');b.className='pin';b.style.left=P[k].x/4+'%';b.style.top=P[k].y/3.2+'%';
+  b.setAttribute('aria-label',P[k].n);b.onclick=()=>pick(k);$('map').appendChild(b);pins[k]=b;
+}
+function hud(){
+  $('slots').innerHTML=S.map((s,n)=>'<span class="'+(n<found?'on':'')+'">'+(n<found?s.h:'?')+'</span>').join('');
+  $('score').textContent='Markah: '+score;
+  for(const k in P){const done=S.slice(0,found).some(s=>s.at===k);pins[k].className='pin'+(done?' done':'');pins[k].innerHTML=(done?'⭐':'📍')+'<b>'+P[k].n+'</b>'}
+}
+function btn(label,cls,fn){const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;card.appendChild(b);return b}
+function intro(){
+  i=0;score=0;found=0;phase='intro';hud();
+  card.innerHTML='<p>Peti harta kemerdekaan telah dikunci dengan <b>7 huruf rahsia</b>. Ikut jejak sejarah:</p><p>1. Baca teka-teki.<br>2. Ketik lokasi yang betul pada peta.<br>3. Jawab soalan untuk dapat satu huruf.</p>';
+  btn('Mula memburu','go',clue);
+}
+function clue(){
+  phase='map';miss=0;
+  card.innerHTML='<p><b>Petunjuk '+(i+1)+' daripada '+S.length+'</b></p><p>🗺️ '+S[i].clue+'</p><p class="msg" id="m"></p>';
+}
+function pick(k){
+  if(phase!=='map')return;
+  if(k===S[i].at){score+=Math.max(10-miss*3,1);hud();ask()}
+  else{miss++;$('m').textContent='Bukan di '+P[k].n+'. '+(miss>1?'Bantuan: '+S[i].hint:'Cuba lagi!')}
+}
+function ask(){
+  phase='q';let wrong=0;const s=S[i];
+  card.innerHTML='<p><b>Jumpa! '+P[s.at].n+'</b></p><p>'+s.q+'</p>';
+  s.a.map((t,n)=>[Math.random(),t,n]).sort((a,b)=>a[0]-b[0]).forEach(([,t,n])=>{
+    const b=btn(t,'opt',()=>{
+      if(n===0){score+=Math.max(10-wrong*4,2);found++;hud();reveal()}
+      else{wrong++;b.disabled=true;$('m').textContent='Belum tepat, cuba lagi.'}
+    });
+  });
+  const m=document.createElement('p');m.className='msg';m.id='m';card.appendChild(m);
+  card.scrollIntoView({block:'nearest'});
+}
+function reveal(){
+  phase='fact';
+  card.innerHTML='<p><b>Betul! Anda dapat huruf “'+S[i].h+'”</b></p><p>📜 '+S[i].f+'</p>';
+  btn(i<S.length-1?'Petunjuk seterusnya':'Buka peti harta','go',()=>{i++;i<S.length?clue():end()});
+  card.scrollIntoView({block:'nearest'});
+}
+function end(){
+  phase='end';
+  const r=score>=120?'Pahlawan Sejarah':score>=90?'Penjejak Handal':'Peneroka Muda';
+  card.innerHTML='<div class="chest">🎁🇲🇾✨</div><h1>MERDEKA!</h1><p style="text-align:center">Peti harta terbuka.<br>Markah: <b>'+score+' / 140</b><br>Gelaran: <b>'+r+'</b></p><p>Harta sebenar ialah kemerdekaan dan perpaduan yang kita warisi.</p>';
+  btn('Main semula','go',intro);
+}
+intro();
+</script>
