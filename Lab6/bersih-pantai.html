@@ -1,0 +1,121 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bersih-Bersih Pantai</title>
+<meta name="claude:search" content="Permainan mengutip sampah di pantai. Seret sampah ke tong kitar semula biru, coklat atau jingga sebelum masa tamat. Beach cleanup recycling game in Malay.">
+<style>
+html,body{margin:0;height:100%;background:#0b3a4a;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+canvas{touch-action:none;display:block;border-radius:12px}
+</style>
+<canvas id="c" width="400" height="600" aria-label="Permainan Bersih-Bersih Pantai. Seret sampah ke tong yang betul."></canvas>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=400,H=600;
+let s=1;
+function fit(){
+  s=Math.min(document.documentElement.clientWidth/W,innerHeight/H);const d=devicePixelRatio||1;
+  cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.width=W*s*d;cv.height=H*s*d;x.setTransform(s*d,0,0,s*d,0,0);
+}
+addEventListener('resize',fit);fit();
+
+const BINS=[
+  {n:'KERTAS',c:'#1565c0',x:10},
+  {n:'KACA',c:'#795548',x:140},
+  {n:'PLASTIK/LOGAM',c:'#ef6c00',x:270}
+];
+const TRASH=[
+  {e:'📰',b:0,n:'Surat khabar'},{e:'📦',b:0,n:'Kotak'},{e:'✉️',b:0,n:'Sampul surat'},
+  {e:'🍾',b:1,n:'Botol kaca'},{e:'🥛',b:1,n:'Gelas kaca'},{e:'🫙',b:1,n:'Balang kaca'},
+  {e:'🥤',b:2,n:'Cawan plastik'},{e:'🥫',b:2,n:'Tin makanan'},{e:'🛍️',b:2,n:'Beg plastik'}
+];
+const HIDUP=[{e:'🦀',n:'Ketam'},{e:'🐢',n:'Penyu'},{e:'⭐',n:'Tapak sulaiman'},{e:'🐚',n:'Cengkerang'}];
+
+let state='mula',items=[],score=0,best=0,time=60,msg='',msgC='#fff',msgT=0,drag=null,spawn=0,overAt=0,t=0;
+try{best=+localStorage.getItem('pantaiBest')||0}catch(e){}
+
+function add(){
+  const alive=Math.random()<.15, src=alive?HIDUP:TRASH;
+  for(let i=0;i<30;i++){
+    const p={x:35+Math.random()*330,y:235+Math.random()*225};
+    if(items.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>55)){items.push({...src[Math.random()*src.length|0],alive,age:0,...p});return}
+  }
+}
+function start(){state='main';items=[];score=0;time=60;msg='';drag=null;spawn=0;for(let i=0;i<6;i++)add()}
+function say(m,c){msg=m;msgC=c;msgT=1.6}
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/s,y:(e.clientY-r.top)/s}}
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();const p=pos(e);
+  if(state!=='main'){if(state==='mula'||performance.now()-overAt>600)start();return}
+  if(drag)return;
+  for(let i=items.length-1;i>=0;i--){
+    const o=items[i];
+    if(Math.hypot(o.x-p.x,o.y-p.y)<32){
+      if(o.alive){score=Math.max(0,score-5);say(o.n+' bukan sampah! −5','#ff8a80');return}
+      items.splice(i,1);drag={o,id:e.pointerId,ox:o.x,oy:o.y};o.x=p.x;o.y=p.y;items.push(o);
+      cv.setPointerCapture(e.pointerId);say(o.n,'#fff');return;
+    }
+  }
+});
+cv.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){const p=pos(e);drag.o.x=p.x;drag.o.y=p.y}});
+function drop(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const o=drag.o,i=BINS.findIndex(b=>o.x>b.x-5&&o.x<b.x+125&&o.y>475);
+  if(i<0){if(o.y<225||o.y>470){o.x=drag.ox;o.y=drag.oy}}
+  else if(i===o.b){items.splice(items.indexOf(o),1);score+=10;say('Betul! +10','#b9f6ca')}
+  else{score=Math.max(0,score-3);o.x=drag.ox;o.y=drag.oy;say(o.n+' masuk tong '+BINS[o.b].n+'. −3','#ff8a80')}
+  drag=null;
+}
+cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
+
+function txt(str,a,b,size,c){
+  x.font='900 '+size+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+  x.lineWidth=size/5;x.strokeStyle='#08303d';x.strokeText(str,a,b,390);x.fillStyle=c||'#fff';x.fillText(str,a,b,390);
+}
+function emoji(e,a,b,size){x.font=size+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';x.fillText(e,a,b)}
+function rect(a,b,w,h,c){x.fillStyle=c;x.fillRect(a,b,w,h)}
+function wave(y,c){
+  x.fillStyle=c;x.beginPath();x.moveTo(0,H);
+  for(let a=0;a<=W;a+=10)x.lineTo(a,y+Math.sin(a/30+t*2)*5);
+  x.lineTo(W,H);x.fill();
+}
+function draw(){
+  rect(0,0,W,H,'#87d3f8');
+  emoji('☀️',345,75,48);emoji('⛵',80+Math.sin(t/3)*20,135,36);
+  wave(150,'#1e9ec4');wave(185,'#4cc3d9');wave(212,'#f3d9a0');
+  emoji('🌴',28,195,70);
+  for(let i=0;i<50;i++)rect((i*83)%400,235+(i*47)%240,3,3,'#d9b974');
+  for(const o of items)emoji(o.e,o.x,o.y+(o.alive?Math.sin(t*4+o.x)*3:0),drag&&drag.o===o?48:38);
+  for(const b of BINS){
+    rect(b.x,500,120,92,b.c);rect(b.x-4,490,128,16,'#263238');
+    emoji('♻️',b.x+60,535,32);txt(b.n,b.x+60,573,b.n.length>8?13:17);
+  }
+  if(state==='main'){
+    txt('Markah: '+score,80,28,20);txt('Masa: '+Math.ceil(time)+'s',320,28,20,time<10?'#ff8a80':'#fff');
+    if(msgT>0)txt(msg,200,62,18,msgC);
+  }else{
+    rect(20,90,360,350,'rgba(8,48,61,.88)');
+    if(state==='mula'){
+      txt('BERSIH-BERSIH',200,135,34,'#ffd54f');txt('PANTAI',200,175,34,'#ffd54f');
+      txt('Seret sampah ke tong yang betul',200,230,18);
+      txt('📰 📦 → Kertas (biru)',200,268,17);txt('🍾 🥛 → Kaca (coklat)',200,296,17);txt('🥤 🥫 → Plastik/Logam (jingga)',200,324,17);
+      txt('Jangan ganggu 🦀 🐢 🐚',200,362,17,'#ff8a80');
+      txt('Ketik untuk mula',200,408,22);
+    }else{
+      txt('Masa tamat!',200,150,34,'#ffd54f');txt('Markah: '+score,200,220,28);txt('Rekod: '+best,200,262,22,'#b9f6ca');
+      txt(score>=200?'Hebat! Pantai berkilau!':score>=100?'Syabas, pantai makin bersih!':'Jom cuba lagi!',200,320,20);
+      txt('Ketik untuk main semula',200,390,20);
+    }
+  }
+}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min((now-last)/1000,.1);last=now;t+=dt;
+  if(state==='main'){
+    time-=dt;msgT-=dt;spawn+=dt;
+    if(spawn>1.1){spawn=0;if(items.length<12)add()}
+    for(const o of items)o.age+=dt;
+    items=items.filter(o=>!o.alive||o.age<6);
+    if(time<=0){state='tamat';drag=null;overAt=performance.now();if(score>best){best=score;try{localStorage.setItem('pantaiBest',best)}catch(e){}}}
+  }
+  draw();requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
